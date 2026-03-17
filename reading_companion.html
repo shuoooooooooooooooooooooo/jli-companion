@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLI Reading Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0e;
+    --surface: #131316;
+    --surface2: #1a1a1f;
+    --surface3: #222228;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --gold: #c8a96e;
+    --gold-dim: rgba(200,169,110,0.15);
+    --gold-border: rgba(200,169,110,0.3);
+    --teal: #5cc8a8;
+    --teal-dim: rgba(92,200,168,0.12);
+    --teal-border: rgba(92,200,168,0.3);
+    --blue: #6ba3d6;
+    --blue-dim: rgba(107,163,214,0.12);
+    --blue-border: rgba(107,163,214,0.3);
+    --red: #e06060;
+    --red-dim: rgba(224,96,96,0.1);
+    --text: rgba(255,255,255,0.82);
+    --text2: rgba(255,255,255,0.45);
+    --text3: rgba(255,255,255,0.22);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .app-header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .app-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+
+  .app-subtitle {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+
+  .api-key-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .api-input {
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--text2);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    width: 240px;
+    outline: none;
+  }
+  .api-input:focus { border-color: var(--gold-border); color: var(--text); }
+
+  .api-save-btn {
+    padding: 6px 12px;
+    background: var(--gold-dim);
+    border: 1px solid var(--gold-border);
+    border-radius: 6px;
+    color: var(--gold);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .api-save-btn:hover { background: rgba(200,169,110,0.25); }
+
+  .api-status {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text3);
+  }
+  .api-status.ok { color: var(--teal); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-tab {
+    padding: 12px 20px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    letter-spacing: 0.04em;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .nav-tab:hover { color: var(--text2); }
+  .nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* MAIN LAYOUT */
+  .main { padding: 24px 28px; max-width: 1200px; margin: 0 auto; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SHARED COMPONENTS */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .section-desc {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'Lato', sans-serif;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s;
+    line-height: 1.7;
+  }
+  textarea:focus, input[type="text"]:focus { border-color: var(--gold-border); }
+  textarea::placeholder, input::placeholder { color: var(--text3); }
+
+  .btn {
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.03em;
+    transition: all 0.15s;
+    border: 1px solid;
+  }
+  .btn-gold { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+  .btn-gold:hover { background: rgba(200,169,110,0.25); }
+  .btn-teal { background: var(--teal-dim); border-color: var(--teal-border); color: var(--teal); }
+  .btn-teal:hover { background: rgba(92,200,168,0.2); }
+  .btn-blue { background: var(--blue-dim); border-color: var(--blue-border); color: var(--blue); }
+  .btn-blue:hover { background: rgba(107,163,214,0.2); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .response-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    min-height: 80px;
+    white-space: pre-wrap;
+  }
+
+  .response-box.loading {
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .pill-for { background: var(--teal-dim); color: var(--teal); border: 1px solid var(--teal-border); }
+  .pill-against { background: var(--red-dim); color: var(--red); border: 1px solid rgba(224,96,96,0.25); }
+  .pill-evidence { background: var(--blue-dim); color: var(--blue); border: 1px solid var(--blue-border); }
+  .pill-concept { background: var(--gold-dim); color: var(--gold); border: 1px solid var(--gold-border); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  .row { display: flex; gap: 10px; align-items: flex-start; }
+  .row-center { display: flex; gap: 10px; align-items: center; }
+
+  /* ── PANEL 1: ARGUMENT BUILDER ── */
+  .arg-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .arg-type-btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+  .arg-type-btn:hover { background: var(--surface3); }
+  .arg-type-btn.sel-for { background: var(--teal-dim); border-color: var(--teal-border); color: var(--teal); }
+  .arg-type-btn.sel-against { background: var(--red-dim); border-color: rgba(224,96,96,0.25); color: var(--red); }
+  .arg-type-btn.sel-evidence { background: var(--blue-dim); border-color: var(--blue-border); color: var(--blue); }
+  .arg-type-btn.sel-concept { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+
+  .arg-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .arg-entry-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .arg-entry-text { font-size: 13px; color: var(--text); line-height: 1.6; flex: 1; }
+  .arg-entry-source { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+  .arg-delete { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 14px; padding: 0 4px; }
+  .arg-delete:hover { color: var(--red); }
+
+  .map-section { margin-bottom: 20px; }
+  .map-section-title {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .map-section-title.for-title { color: var(--teal); }
+  .map-section-title.against-title { color: var(--red); }
+  .map-section-title.evidence-title { color: var(--blue); }
+  .map-section-title.concept-title { color: var(--gold); }
+
+  .empty-map {
+    color: var(--text3);
+    font-size: 12px;
+    font-style: italic;
+    padding: 8px 0;
+  }
+
+  .analysis-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text3); width: 80px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 4px; background: var(--surface3); border-radius: 2px; }
+  .bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
+  .bar-count { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text3); width: 20px; text-align: right; }
+
+  /* ── PANEL 2: SOCRATIC TUTOR ── */
+  .chat-window {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    height: 420px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+
+  .chat-msg {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .chat-msg.user { flex-direction: row-reverse; }
+
+  .chat-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+  }
+  .avatar-ai { background: var(--gold-dim); border: 1px solid var(--gold-border); color: var(--gold); }
+  .avatar-user { background: var(--teal-dim); border: 1px solid var(--teal-border); color: var(--teal); }
+
+  .chat-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.75;
+    max-width: 82%;
+    white-space: pre-wrap;
+  }
+  .chat-msg.user .chat-bubble {
+    background: var(--surface3);
+    border-color: var(--border2);
+  }
+
+  .tutor-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .mode-chip {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text3);
+    transition: all 0.15s;
+  }
+  .mode-chip:hover { background: var(--surface3); color: var(--text2); }
+  .mode-chip.active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+
+  .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
+  .chat-input-row textarea { height: 52px; resize: none; }
+
+  /* ── PANEL 3: EVIDENCE BANK ── */
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .evidence-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    position: relative;
+    transition: border-color 0.15s;
+  }
+  .evidence-card:hover { border-color: var(--border2); }
+
+  .ev-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .ev-theme {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .ev-delete { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 13px; }
+  .ev-delete:hover { color: var(--red); }
+  .ev-quote {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+  .ev-source {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .ev-use {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  .ev-use-label {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    margin-bottom: 3px;
+  }
+
+  .theme-filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .theme-filter {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text3);
+    transition: all 0.15s;
+  }
+  .theme-filter:hover { background: var(--surface3); color: var(--text2); }
+  .theme-filter.active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+
+  .ev-form { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .form-label { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text3); margin-bottom: 5px; letter-spacing: 0.04em; }
+
+  select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'Lato', sans-serif;
+    outline: none;
+    appearance: none;
+  }
+  select:focus { border-color: var(--gold-border); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--text3);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+  .spinner {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border: 1.5px solid var(--border2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .counter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px; height: 18px;
+    background: var(--surface3);
+    border-radius: 50%;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text3);
+    margin-left: 6px;
+  }
+
+  .share-btn {
+    padding: 7px 14px;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text2);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .share-btn:hover { border-color: var(--gold-border); color: var(--gold); }
+
+  .collab-notice {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--gold);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <div class="app-title">JLI Reading Companion</div>
+    <div class="app-subtitle">PERSONALISED PRICING · ESSAY RESEARCH TOOL</div>
+  </div>
+  <div class="api-key-area">
+    <span class="api-status" id="apiStatus">no key</span>
+    <input class="api-input" type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." />
+    <button class="api-save-btn" onclick="saveApiKey()">Save key</button>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="switchTab('map')">Argument Map</div>
+  <div class="nav-tab" onclick="switchTab('tutor')">Socratic Tutor</div>
+  <div class="nav-tab" onclick="switchTab('evidence')">Evidence Bank</div>
+</div>
+
+<div class="main">
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- PANEL 1: ARGUMENT MAP                              -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="panel active" id="panel-map">
+    <div class="grid2" style="gap:28px">
+      <!-- LEFT: Add point -->
+      <div>
+        <div class="section-title">Add a point</div>
+        <div class="section-desc">As you read, add arguments, counterarguments, evidence and concepts. The map builds automatically.</div>
+
+        <div class="form-label">Type</div>
+        <div class="arg-controls">
+          <button class="arg-type-btn" id="type-for" onclick="selectArgType('for')">✓ Supports thesis</button>
+          <button class="arg-type-btn" id="type-against" onclick="selectArgType('against')">✕ Challenges thesis</button>
+          <button class="arg-type-btn" id="type-evidence" onclick="selectArgType('evidence')">◈ Evidence</button>
+          <button class="arg-type-btn" id="type-concept" onclick="selectArgType('concept')">◇ Key concept</button>
+        </div>
+
+        <div class="form-label" style="margin-bottom:5px">Point or passage</div>
+        <textarea id="argText" rows="4" placeholder="Paste a quote, paraphrase a finding, or note a concept from your reading..."></textarea>
+
+        <div style="margin-top:10px; margin-bottom:10px;">
+          <div class="form-label" style="margin-bottom:5px">Source (optional)</div>
+          <input type="text" id="argSource" placeholder="e.g. OECD 2018, p.19" style="height:38px;resize:none;" />
+        </div>
+
+        <div class="row" style="gap:8px; margin-bottom:16px;">
+          <button class="btn btn-gold" onclick="addArgPoint()">Add to map</button>
+          <button class="btn btn-teal" onclick="analyseMap()" id="analyseBtn">Analyse gaps ↗</button>
+        </div>
+
+        <div id="mapAnalysis" style="display:none;">
+          <div class="form-label" style="margin-bottom:8px;">JLI Gap Analysis</div>
+          <div class="response-box" id="mapAnalysisText"></div>
+        </div>
+
+        <div class="analysis-bar" id="argStats">
+          <div class="form-label" style="margin-bottom:10px;">Map balance</div>
+          <div class="bar-row">
+            <span class="bar-label" style="color:var(--teal)">For</span>
+            <div class="bar-track"><div class="bar-fill" id="bar-for" style="background:var(--teal);width:0%"></div></div>
+            <span class="bar-count" id="count-for">0</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label" style="color:var(--red)">Against</span>
+            <div class="bar-track"><div class="bar-fill" id="bar-against" style="background:var(--red);width:0%"></div></div>
+            <span class="bar-count" id="count-against">0</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label" style="color:var(--blue)">Evidence</span>
+            <div class="bar-track"><div class="bar-fill" id="bar-evidence" style="background:var(--blue);width:0%"></div></div>
+            <span class="bar-count" id="count-evidence">0</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label" style="color:var(--gold)">Concepts</span>
+            <div class="bar-track"><div class="bar-fill" id="bar-concept" style="background:var(--gold);width:0%"></div></div>
+            <span class="bar-count" id="count-concept">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Map view -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="section-title">Argument map</div>
+          <button class="share-btn" onclick="exportMap()">Export map</button>
+        </div>
+
+        <div id="mapView">
+          <div class="map-section">
+            <div class="map-section-title for-title">Supports thesis <span class="counter-badge" id="badge-for">0</span></div>
+            <div id="list-for"><div class="empty-map">Nothing added yet</div></div>
+          </div>
+          <div class="map-section">
+            <div class="map-section-title against-title">Challenges thesis <span class="counter-badge" id="badge-against">0</span></div>
+            <div id="list-against"><div class="empty-map">Nothing added yet</div></div>
+          </div>
+          <div class="map-section">
+            <div class="map-section-title evidence-title">Evidence <span class="counter-badge" id="badge-evidence">0</span></div>
+            <div id="list-evidence"><div class="empty-map">Nothing added yet</div></div>
+          </div>
+          <div class="map-section">
+            <div class="map-section-title concept-title">Key concepts <span class="counter-badge" id="badge-concept">0</span></div>
+            <div id="list-concept"><div class="empty-map">Nothing added yet</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- PANEL 2: SOCRATIC TUTOR                            -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-tutor">
+    <div class="grid2" style="gap:28px">
+      <div>
+        <div class="section-title">Tutor mode</div>
+        <div class="section-desc">Paste a passage you just read, then choose how you want to be challenged. The tutor asks questions the way a JLI examiner would.</div>
+
+        <div class="form-label" style="margin-bottom:5px">Passage from your reading</div>
+        <textarea id="tutorPassage" rows="6" placeholder="Paste a paragraph or section you just read..."></textarea>
+
+        <div style="margin-top:12px; margin-bottom:8px;">
+          <div class="form-label" style="margin-bottom:6px">Challenge mode</div>
+          <div class="tutor-controls">
+            <button class="mode-chip active" id="mode-explain" onclick="setTutorMode('explain')">Explain this</button>
+            <button class="mode-chip" id="mode-defend" onclick="setTutorMode('defend')">Defend a claim</button>
+            <button class="mode-chip" id="mode-attack" onclick="setTutorMode('attack')">Find the flaw</button>
+            <button class="mode-chip" id="mode-apply" onclick="setTutorMode('apply')">Apply to essay</button>
+            <button class="mode-chip" id="mode-exam" onclick="setTutorMode('exam')">Examiner test</button>
+          </div>
+        </div>
+
+        <button class="btn btn-gold" onclick="startTutor()" id="tutorStartBtn" style="width:100%; margin-bottom:12px;">Start session ↗</button>
+        <button class="btn btn-blue" onclick="clearChat()" style="width:100%;">Clear chat</button>
+
+        <div style="margin-top:16px;">
+          <div class="form-label" style="margin-bottom:6px">Send to Essay Coach</div>
+          <div class="section-desc" style="margin-bottom:8px;">Any insight from the tutor session can be sent directly to your essay coach sidebar as a note.</div>
+          <textarea id="coachNote" rows="3" placeholder="Note to send to essay coach..."></textarea>
+          <button class="btn btn-teal" style="margin-top:8px;" onclick="copyCoachNote()">Copy note</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="section-title">Tutor session</div>
+          <span class="api-status" id="tutorStatus"></span>
+        </div>
+
+        <div class="chat-window" id="chatWindow">
+          <div style="text-align:center;color:var(--text3);font-size:12px;padding:60px 0;line-height:1.8;">
+            Paste a passage on the left<br>and choose a challenge mode to begin.
+          </div>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea id="chatInput" placeholder="Reply to the tutor..." onkeydown="handleChatKey(event)"></textarea>
+          <button class="btn btn-gold" onclick="sendChat()" id="chatSendBtn" style="align-self:flex-end;">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- PANEL 3: EVIDENCE BANK                             -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-evidence">
+
+    <div class="collab-notice">
+      ◈ Evidence saved here is shared with the Argument Map. Tag and save quotes as you read — they'll automatically appear as evidence entries in your map.
+    </div>
+
+    <div class="ev-form">
+      <div class="section-title" style="margin-bottom:12px">Save a quote or finding</div>
+      <div class="form-row">
+        <div>
+          <div class="form-label">Theme</div>
+          <select id="evTheme">
+            <option value="efficiency">Allocative efficiency</option>
+            <option value="consumer-welfare">Consumer welfare</option>
+            <option value="fairness">Fairness & trust</option>
+            <option value="data-privacy">Data & privacy</option>
+            <option value="market-power">Market power</option>
+            <option value="dynamic">Dynamic efficiency</option>
+            <option value="regulation">Regulation & policy</option>
+            <option value="empirical">Empirical evidence</option>
+          </select>
+        </div>
+        <div>
+          <div class="form-label">Source</div>
+          <input type="text" id="evSource" placeholder="OECD 2018, p.19" style="height:42px;" />
+        </div>
+      </div>
+      <div class="form-label" style="margin-bottom:5px">Quote or finding</div>
+      <textarea id="evQuote" rows="3" placeholder="Paste the exact quote or paraphrase the finding..."></textarea>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="btn btn-gold" onclick="saveEvidence()">Save to bank</button>
+        <button class="btn btn-teal" onclick="autoTagEvidence()" id="autoTagBtn">Auto-analyse use ↗</button>
+      </div>
+      <div id="autoTagResult" style="display:none;margin-top:10px;">
+        <div class="response-box" id="autoTagText"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <div class="theme-filter-row" style="margin-bottom:0">
+        <button class="theme-filter active" onclick="filterEvidence('all')">All</button>
+        <button class="theme-filter" onclick="filterEvidence('efficiency')">Efficiency</button>
+        <button class="theme-filter" onclick="filterEvidence('consumer-welfare')">Consumer welfare</button>
+        <button class="theme-filter" onclick="filterEvidence('fairness')">Fairness</button>
+        <button class="theme-filter" onclick="filterEvidence('data-privacy')">Data & privacy</button>
+        <button class="theme-filter" onclick="filterEvidence('market-power')">Market power</button>
+        <button class="theme-filter" onclick="filterEvidence('empirical')">Empirical</button>
+      </div>
+      <button class="share-btn" onclick="exportEvidence()">Export bank</button>
+    </div>
+
+    <div class="evidence-grid" id="evidenceGrid">
+      <div class="empty-state">
+        No evidence saved yet.<br>Save quotes and findings as you read.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── STATE ──
+var API_KEY = localStorage.getItem('jli_api_key') || '';
+var argPoints = JSON.parse(localStorage.getItem('jli_args') || '[]');
+var evidenceItems = JSON.parse(localStorage.getItem('jli_evidence') || '[]');
+var chatHistory = [];
+var selectedArgType = 'for';
+var tutorMode = 'explain';
+var evidenceFilter = 'all';
+
+// ── INIT ──
+if (API_KEY) {
+  document.getElementById('apiKeyInput').value = API_KEY;
+  document.getElementById('apiStatus').textContent = 'key set';
+  document.getElementById('apiStatus').className = 'api-status ok';
+}
+renderMap();
+renderEvidence();
+
+// ── API KEY ──
+function saveApiKey() {
+  API_KEY = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('jli_api_key', API_KEY);
+  document.getElementById('apiStatus').textContent = API_KEY ? 'key set' : 'no key';
+  document.getElementById('apiStatus').className = 'api-status' + (API_KEY ? ' ok' : '');
+}
+
+// ── TABS ──
+function switchTab(name) {
+  document.querySelectorAll('.nav-tab').forEach(function(t,i){
+    t.classList.toggle('active', ['map','tutor','evidence'][i] === name);
+  });
+  document.querySelectorAll('.panel').forEach(function(p){
+    p.classList.remove('active');
+  });
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+// ── ANTHROPIC CALL ──
+async function callAPI(system, messages, maxTokens) {
+  if (!API_KEY) { alert('Please enter your Anthropic API key at the top.'); return null; }
+  var resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: maxTokens || 800,
+      system: system,
+      messages: messages
+    })
+  });
+  var data = await resp.json();
+  if (data.error) return 'Error: ' + data.error.message;
+  return (data.content || []).map(function(b){ return b.text || ''; }).join('');
+}
+
+// ══════════════════════════════════════════════
+// ARGUMENT MAP
+// ══════════════════════════════════════════════
+
+function selectArgType(type) {
+  selectedArgType = type;
+  ['for','against','evidence','concept'].forEach(function(t){
+    var el = document.getElementById('type-' + t);
+    el.className = 'arg-type-btn' + (t === type ? ' sel-' + t : '');
+  });
+}
+
+function addArgPoint() {
+  var text = document.getElementById('argText').value.trim();
+  if (!text) return;
+  var source = document.getElementById('argSource').value.trim();
+  var point = { id: Date.now(), type: selectedArgType, text: text, source: source };
+  argPoints.push(point);
+
+  // If evidence type, also save to evidence bank
+  if (selectedArgType === 'evidence') {
+    var ev = { id: point.id, theme: 'empirical', quote: text, source: source, use: '' };
+    evidenceItems.push(ev);
+    saveEvidenceStorage();
+  }
+
+  saveArgStorage();
+  renderMap();
+  document.getElementById('argText').value = '';
+  document.getElementById('argSource').value = '';
+}
+
+function deleteArgPoint(id) {
+  argPoints = argPoints.filter(function(p){ return p.id !== id; });
+  saveArgStorage();
+  renderMap();
+}
+
+function saveArgStorage() {
+  localStorage.setItem('jli_args', JSON.stringify(argPoints));
+}
+
+function renderMap() {
+  var types = ['for', 'against', 'evidence', 'concept'];
+  var counts = { for: 0, against: 0, evidence: 0, concept: 0 };
+
+  types.forEach(function(type) {
+    var list = argPoints.filter(function(p){ return p.type === type; });
+    counts[type] = list.length;
+    var container = document.getElementById('list-' + type);
+    document.getElementById('badge-' + type).textContent = list.length;
+
+    if (list.length === 0) {
+      container.innerHTML = '<div class="empty-map">Nothing added yet</div>';
+      return;
+    }
+    container.innerHTML = list.map(function(p){
+      return '<div class="arg-entry">' +
+        '<div class="arg-entry-top">' +
+          '<div class="arg-entry-text">' + escHtml(p.text) + '</div>' +
+          '<button class="arg-delete" onclick="deleteArgPoint(' + p.id + ')">✕</button>' +
+        '</div>' +
+        (p.source ? '<div class="arg-entry-source">' + escHtml(p.source) + '</div>' : '') +
+      '</div>';
+    }).join('');
+  });
+
+  // Update bars
+  var total = Math.max(argPoints.length, 1);
+  types.forEach(function(type) {
+    document.getElementById('bar-' + type).style.width = Math.round(counts[type] / total * 100) + '%';
+    document.getElementById('count-' + type).textContent = counts[type];
+  });
+}
+
+async function analyseMap() {
+  if (argPoints.length < 2) { alert('Add at least a few points to the map first.'); return; }
+  document.getElementById('mapAnalysis').style.display = 'block';
+  var box = document.getElementById('mapAnalysisText');
+  box.className = 'response-box loading';
+  box.innerHTML = '<span class="spinner"></span>Analysing your argument map against JLI criteria...';
+  document.getElementById('analyseBtn').disabled = true;
+
+  var summary = argPoints.map(function(p){
+    return '[' + p.type.toUpperCase() + '] ' + p.text + (p.source ? ' (' + p.source + ')' : '');
+  }).join('\n');
+
+  var system = 'You are a brutally honest JLI essay coach. The student is writing on: "Technology now allows personalised pricing. If this came to be widely used, what effects should we expect?" The JLI prizes originality, rigour, evidence-based argument, and essays capable of changing a sceptical reader\'s mind. Counterarguments must be engaged at their strongest. Analyse the student\'s argument map and identify: (1) which counterarguments are missing or underengaged, (2) where the evidence base is thin, (3) which economic concepts are missing from the map, (4) whether the balance between for/against points is appropriate for a rigorous JLI essay. Be specific and direct.';
+
+  var result = await callAPI(system, [{ role: 'user', content: 'Here is my argument map:\n\n' + summary + '\n\nWhat are the gaps I need to address?' }], 700);
+  box.className = 'response-box';
+  box.textContent = result || 'No response.';
+  document.getElementById('analyseBtn').disabled = false;
+}
+
+function exportMap() {
+  var lines = ['JLI ARGUMENT MAP — Personalised Pricing\n'];
+  var types = {for: 'SUPPORTS THESIS', against: 'CHALLENGES THESIS', evidence: 'EVIDENCE', concept: 'KEY CONCEPTS'};
+  Object.keys(types).forEach(function(type){
+    var list = argPoints.filter(function(p){ return p.type === type; });
+    if (!list.length) return;
+    lines.push('\n── ' + types[type] + ' ──');
+    list.forEach(function(p){ lines.push('• ' + p.text + (p.source ? ' [' + p.source + ']' : '')); });
+  });
+  downloadText(lines.join('\n'), 'argument_map.txt');
+}
+
+// ══════════════════════════════════════════════
+// SOCRATIC TUTOR
+// ══════════════════════════════════════════════
+
+function setTutorMode(mode) {
+  tutorMode = mode;
+  ['explain','defend','attack','apply','exam'].forEach(function(m){
+    document.getElementById('mode-' + m).className = 'mode-chip' + (m === mode ? ' active' : '');
+  });
+}
+
+var tutorSystemPrompts = {
+  explain: 'You are a Socratic economics tutor helping a student prepare for the John Locke Institute essay competition on personalised pricing. The student has pasted a passage from their reading. Your job is to: (1) briefly explain the key economic idea in plain language, (2) identify the precise terminology being used, (3) ask one probing follow-up question to deepen understanding. Keep responses concise and direct.',
+  defend: 'You are a Socratic tutor. The student has pasted a passage. Pick one specific claim from it and ask the student to defend it using economic reasoning. Be specific — name the claim. After the student responds, push back on their answer with a counterargument. Do not let weak reasoning pass.',
+  attack: 'You are a Socratic tutor. The student has pasted a passage. Identify the weakest point or most questionable assumption in the passage and ask the student to explain why this might be wrong or oversimplified. After they respond, either validate or refute their critique. Be precise.',
+  apply: 'You are a Socratic tutor helping a student apply what they read to their JLI essay on personalised pricing. The essay question is: "Technology now allows personalised pricing. If this came to be widely used, what effects should we expect?" Ask the student to explain specifically how the passage they just read is useful for their essay argument — which paragraph it belongs in, and what it adds. Push back if they are vague.',
+  exam: 'You are roleplaying as a John Locke Institute faculty member conducting a post-submission discussion with a student. The student has shared a passage from their research. Ask them a sharp, specific question a JLI examiner would ask — something that tests depth of understanding, not just recall. After they answer, assess whether the response is good enough for JLI level and explain why or why not.'
+};
+
+async function startTutor() {
+  var passage = document.getElementById('tutorPassage').value.trim();
+  if (!passage) { alert('Paste a passage first.'); return; }
+  chatHistory = [];
+  var win = document.getElementById('chatWindow');
+  win.innerHTML = '';
+  document.getElementById('tutorStartBtn').disabled = true;
+  document.getElementById('tutorStatus').textContent = 'thinking...';
+
+  chatHistory.push({ role: 'user', content: 'Here is the passage I just read:\n\n' + passage + '\n\nPlease begin.' });
+
+  var result = await callAPI(tutorSystemPrompts[tutorMode], chatHistory, 500);
+  chatHistory.push({ role: 'assistant', content: result });
+  appendMsg('ai', result);
+
+  document.getElementById('tutorStartBtn').disabled = false;
+  document.getElementById('tutorStatus').textContent = '';
+}
+
+async function sendChat() {
+  var input = document.getElementById('chatInput').value.trim();
+  if (!input || !chatHistory.length) return;
+  document.getElementById('chatSendBtn').disabled = true;
+  document.getElementById('tutorStatus').textContent = 'thinking...';
+
+  chatHistory.push({ role: 'user', content: input });
+  appendMsg('user', input);
+  document.getElementById('chatInput').value = '';
+
+  var result = await callAPI(tutorSystemPrompts[tutorMode], chatHistory, 500);
+  chatHistory.push({ role: 'assistant', content: result });
+  appendMsg('ai', result);
+
+  document.getElementById('chatSendBtn').disabled = false;
+  document.getElementById('tutorStatus').textContent = '';
+}
+
+function appendMsg(role, text) {
+  var win = document.getElementById('chatWindow');
+  var div = document.createElement('div');
+  div.className = 'chat-msg' + (role === 'user' ? ' user' : '');
+  div.innerHTML = '<div class="chat-avatar ' + (role === 'ai' ? 'avatar-ai' : 'avatar-user') + '">' +
+    (role === 'ai' ? 'AI' : 'Me') + '</div>' +
+    '<div class="chat-bubble">' + escHtml(text) + '</div>';
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+function clearChat() {
+  chatHistory = [];
+  document.getElementById('chatWindow').innerHTML = '<div style="text-align:center;color:var(--text3);font-size:12px;padding:60px 0;line-height:1.8;">Chat cleared. Paste a new passage to begin.</div>';
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+function copyCoachNote() {
+  var note = document.getElementById('coachNote').value.trim();
+  if (!note) return;
+  navigator.clipboard.writeText(note).then(function(){
+    alert('Copied to clipboard. Paste it into your Essay Coach sidebar as context.');
+  });
+}
+
+// ══════════════════════════════════════════════
+// EVIDENCE BANK
+// ══════════════════════════════════════════════
+
+async function saveEvidence() {
+  var quote = document.getElementById('evQuote').value.trim();
+  if (!quote) return;
+  var theme = document.getElementById('evTheme').value;
+  var source = document.getElementById('evSource').value.trim();
+  var ev = { id: Date.now(), theme: theme, quote: quote, source: source, use: '' };
+  evidenceItems.push(ev);
+  saveEvidenceStorage();
+  renderEvidence();
+
+  // Also add to argument map as evidence
+  var point = { id: ev.id, type: 'evidence', text: quote, source: source };
+  argPoints.push(point);
+  saveArgStorage();
+  renderMap();
+
+  document.getElementById('evQuote').value = '';
+  document.getElementById('evSource').value = '';
+  document.getElementById('autoTagResult').style.display = 'none';
+}
+
+async function autoTagEvidence() {
+  var quote = document.getElementById('evQuote').value.trim();
+  if (!quote) { alert('Paste a quote first.'); return; }
+  document.getElementById('autoTagResult').style.display = 'block';
+  var box = document.getElementById('autoTagText');
+  box.className = 'response-box loading';
+  box.innerHTML = '<span class="spinner"></span>Analysing how to use this in your essay...';
+  document.getElementById('autoTagBtn').disabled = true;
+
+  var system = 'You are a JLI essay coach. The essay question is: "Technology now allows personalised pricing. If this came to be widely used, what effects should we expect?" The student has found a piece of evidence. In 2-3 sentences, explain: (1) which part of their essay argument this evidence best supports or challenges, (2) what economic concept it illustrates, (3) one specific way to deploy it in the essay. Be direct and practical.';
+  var result = await callAPI(system, [{ role: 'user', content: quote }], 300);
+  box.className = 'response-box';
+  box.textContent = result || 'No response.';
+  document.getElementById('autoTagBtn').disabled = false;
+}
+
+function deleteEvidence(id) {
+  evidenceItems = evidenceItems.filter(function(e){ return e.id !== id; });
+  saveEvidenceStorage();
+  renderEvidence();
+}
+
+function saveEvidenceStorage() {
+  localStorage.setItem('jli_evidence', JSON.stringify(evidenceItems));
+}
+
+function filterEvidence(theme) {
+  evidenceFilter = theme;
+  document.querySelectorAll('.theme-filter').forEach(function(b){
+    b.classList.toggle('active', b.textContent.toLowerCase().replace(/ /g,'-') === theme || (theme === 'all' && b.textContent === 'All'));
+  });
+  renderEvidence();
+}
+
+function renderEvidence() {
+  var grid = document.getElementById('evidenceGrid');
+  var items = evidenceFilter === 'all' ? evidenceItems : evidenceItems.filter(function(e){ return e.theme === evidenceFilter; });
+
+  if (!items.length) {
+    grid.innerHTML = '<div class="empty-state">No evidence saved yet.<br>Save quotes and findings as you read.</div>';
+    return;
+  }
+
+  var themeLabels = {
+    'efficiency':'Allocative efficiency','consumer-welfare':'Consumer welfare',
+    'fairness':'Fairness & trust','data-privacy':'Data & privacy',
+    'market-power':'Market power','dynamic':'Dynamic efficiency',
+    'regulation':'Regulation & policy','empirical':'Empirical evidence'
+  };
+
+  grid.innerHTML = items.map(function(ev){
+    return '<div class="evidence-card">' +
+      '<div class="ev-header">' +
+        '<span class="ev-theme">' + (themeLabels[ev.theme] || ev.theme) + '</span>' +
+        '<button class="ev-delete" onclick="deleteEvidence(' + ev.id + ')">✕</button>' +
+      '</div>' +
+      '<div class="ev-quote">"' + escHtml(ev.quote) + '"</div>' +
+      (ev.source ? '<div class="ev-source">' + escHtml(ev.source) + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function exportEvidence() {
+  var lines = ['JLI EVIDENCE BANK — Personalised Pricing\n'];
+  var themeLabels = {'efficiency':'Allocative efficiency','consumer-welfare':'Consumer welfare','fairness':'Fairness & trust','data-privacy':'Data & privacy','market-power':'Market power','dynamic':'Dynamic efficiency','regulation':'Regulation & policy','empirical':'Empirical evidence'};
+  var grouped = {};
+  evidenceItems.forEach(function(ev){
+    if (!grouped[ev.theme]) grouped[ev.theme] = [];
+    grouped[ev.theme].push(ev);
+  });
+  Object.keys(grouped).forEach(function(theme){
+    lines.push('\n── ' + (themeLabels[theme] || theme).toUpperCase() + ' ──');
+    grouped[theme].forEach(function(ev){
+      lines.push('"' + ev.quote + '"');
+      if (ev.source) lines.push('  Source: ' + ev.source);
+      lines.push('');
+    });
+  });
+  downloadText(lines.join('\n'), 'evidence_bank.txt');
+}
+
+// ── UTILS ──
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function downloadText(text, filename) {
+  var a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+  a.download = filename;
+  a.click();
+}
+</script>
+</body>
+</html>
